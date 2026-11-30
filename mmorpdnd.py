@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+"""
+@file mmorpdnd.py
+@author Antonius Torode
+@date 05/04/2023
+
+The main MMORPDND application. Maintains the HTML campaign database: index
+pages, headers, navigation blocks, link management, and public file copies.
+"""
 import os
 import glob
 import re
@@ -12,14 +20,14 @@ from templates.mmorpdnd_tools import is_image_file
 
 class MMORPDND_VARS:
     """
-    This is a class for storing variables used by MMORPDND* classes.
+    Stores the configuration variables used by the MMORPDND classes.
     """
 
     def __init__(self):
         """
-        Initialization method.
+        Initializes the configuration variables.
         """
-        # Define the directory structure
+        # Define the directory structure.
         self.directory_structure = {
             "campaign": {
                 "locations": {
@@ -103,30 +111,27 @@ class MMORPDND_VARS:
             }
         }
 
-        # Define the number of HTML files to create in each subdirectory
-        self.num_dummy_files_per_subdir = 3  # Stores all files created so far.
+        # The number of dummy HTML files to create in each subdirectory.
+        self.num_dummy_files_per_subdir = 3
         self.all_index_files = []
 
-        # Define the root directory
+        # The root directory, taken from the current working directory.
         self.root_dir = os.getcwd()
         self.script_dir = os.path.dirname(os.path.abspath(__file__))
 
         self.directories_to_exclude = ["templates", "css", ".git", ".idea", ".github", "scripts", "docs"]
 
-        # Define the regular expression to match the header section
+        # Regular expressions to match the header and title sections.
         self.header_regex = re.compile(r"<head>.*?</head>", re.DOTALL)
-
-        # Define the regular expression to match the header section
         self.title_regex = re.compile(r"<title>.*?</title>", re.DOTALL)
 
-        # Define the template file paths
+        # Template file paths
         self.header_template_file = "templates/headerTemplate.html"
         self.nav_template_file = "templates/navTemplate.html"
         self.css_path = "css/mmorpdnd.css"
 
 
-# Define a global variable containing the declared vars. Use this so they are all only defined once and can be
-# updated/stored throughout the applications lifetime.
+# Global configuration, defined once and shared for the lifetime of the application.
 global_vars = MMORPDND_VARS()
 
 
@@ -141,21 +146,14 @@ def get_relative_path(from_file, to_file):
     Returns:
         str: The relative path from the source file to the target file.
 
-    Raises:
-        None.
-
-    This method takes two file paths, `from_file` and `to_file`, and calculates the relative path from `from_file`
+    This function takes two file paths, `from_file` and `to_file`, and calculates the relative path from `from_file`
     to `to_file`. The relative path represents the path that, when followed from `from_file`, leads to `to_file`.
+
+    Note: The function uses the `os.path.relpath()` function to calculate the relative path.
 
     Example:
         Assuming from_file = '/path/to/source/file.html' and to_file = '/path/to/target/image.jpg',
-        the method will return '../../target/image.jpg' as the relative path.
-
-    Note: The method uses the `os.path.relpath()` function to calculate the relative path.
-
-    Example usage:
-        get_relative_path('/path/to/source/file.html', '/path/to/target/image.jpg')
-        output_text(relative_path)  # Output: '../../target/image.jpg'
+        the function will return '../target/image.jpg' as the relative path.
     """
     return os.path.relpath(to_file, os.path.dirname(from_file))
 
@@ -167,12 +165,6 @@ def create_dummy_html_files(directory=global_vars.root_dir):
     Args:
         directory (str): The directory path to start creating dummy HTML files from. Defaults to global_vars.root_dir.
 
-    Returns:
-        None.
-
-    Raises:
-        None.
-
     This method recursively walks through the directory structure, creates an index.html file in each directory,
     and creates additional HTML files with random links in each subdirectory.
 
@@ -181,23 +173,20 @@ def create_dummy_html_files(directory=global_vars.root_dir):
     2. Recursively walks through the directory structure using `os.walk`.
     3. For each subdirectory, excluding any directories listed in `global_vars.directories_to_exclude`:
         - Creates an index.html file in the subdirectory with a basic HTML structure.
-        - Generates a specified number of dummy HTML files in the subdirectory, each containing a random link to another dummy file.
-        - Prints a message indicating the successful creation of each HTML file.
-    4. Creates additional dummy HTML files in the script directory (specified by the `directory` argument), each containing a random link to another dummy file.
-    5. Prints a message indicating the successful creation of all HTML files.
+        - Generates a specified number of dummy HTML files in the subdirectory, each containing a random link to
+          another dummy file.
+    4. Creates additional dummy HTML files directly in the specified directory (the `directory` argument), each
+       containing a random link to another dummy file.
 
     Note: The content of the generated HTML files consists of a basic HTML structure with a header and body.
     Each dummy file includes a link to two randomly chosen dummy files, facilitating testing scenarios.
-
-    Example usage:
-        create_dummy_html_files()
     """
     all_dummy_files = []
-    # Create an index.html file in the current directory
+    # Create an index.html file in the current directory.
     with open(os.path.join(directory, "index.html"), "w") as f:
         f.write("<html><head></head><body><h1>Welcome to the index page!</h1></body></html>")
 
-    # Recursively walk through the directory structure and create HTML files in each subdirectory
+    # Recursively walk through the directory structure and create HTML files in each subdirectory.
     for root, dirnames, filenames in os.walk(directory):
         for dirname in dirnames:
 
@@ -207,12 +196,12 @@ def create_dummy_html_files(directory=global_vars.root_dir):
             if any(exclude in dirname for exclude in global_vars.directories_to_exclude):
                 continue
 
-            # Create an index.html file in each subdirectory
+            # Create an index.html file in each subdirectory.
             with open(os.path.join(root, dirname, "index.html"), "w") as f:
                 f.write("<html><head></head><body><h1>Welcome to the index page!</h1></body></html>")
 
             for i in range(global_vars.num_dummy_files_per_subdir):
-                # Use the current directory name as part of the filename
+                # Use the current directory name as part of the filename.
                 filename = f"{dirname}_{i}.html"
                 all_dummy_files.append(filename.split('.html')[0])
                 random_one = random.choice(all_dummy_files)
@@ -222,9 +211,9 @@ def create_dummy_html_files(directory=global_vars.root_dir):
                         f"<html><head></head><body><h1>This is {filename} in {dirname} directory!</h1>Here is a link to {random_one} and {random_two}.</body></html>")
                     output_text(f"HTML file {directory}/{filename} created successfully!", option="success")
 
-    # Create additional HTML files in the script directory
+    # Create additional HTML files directly in the specified directory.
     for i in range(global_vars.num_dummy_files_per_subdir):
-        # Use the script directory name as part of the filename
+        # Use the directory name as part of the filename.
         filename = f"{os.path.basename(directory)}_{i}.html"
         all_dummy_files.append(filename.split('.html')[0])
         random_one = random.choice(all_dummy_files)
@@ -241,9 +230,12 @@ def alphabetize_links(list_of_links):
     """
     Alphabetizes the items in a list of links.
 
+    Links whose href contains '/' are tagged with the 'dir-index-link' class
+    and links whose text contains 'img/' with the 'image-index-link' class.
+
     Args:
-        list_of_links (str): A multiline string representing a list of links in the format
-            "<li><a href="url">link_text</a></li>". Each link should be on a separate line.
+        list_of_links (str): A multiline string of links, one
+            '<li><a href="url">link_text</a></li>' item per line.
 
     Returns:
         str: A multiline string representing the alphabetized list of links.
@@ -283,14 +275,12 @@ class MMORPDND:
     A class for all the main MMORPDND features.
     """
 
-
     def __init__(self):
         """
-        Initialization method.
+        Initializes the MMORPDND instance.
         """
 
 
-    # Define a function to create directories recursively
     def create_directories(self, path: str, structure: dict) -> None:
         """
         Recursively creates directories in the given path according to the structure specified in the dictionary.
@@ -298,9 +288,6 @@ class MMORPDND:
         Args:
             path (str): The root path where directories will be created.
             structure (dict): A dictionary representing the structure of the directories to be created.
-            
-        Returns:
-            None
         """
         for key in structure:
             subpath = os.path.join(path, key)
@@ -313,37 +300,29 @@ class MMORPDND:
 
     def create_index_files(self, directory=global_vars.root_dir):
         """
-        Creates index files for all subdirectories within the specified directory.
+        Creates index files in the specified directory and all subdirectories.
 
         Args:
             directory (str): The directory path to start creating index files from. Defaults to global_vars.root_dir.
-
-        Returns:
-            None.
-
-        Raises:
-            None.
 
         This method traverses through all subdirectories and files starting from the specified directory and creates an
         index file named "index.html" in each directory that doesn't already have one.
 
         The method performs the following steps:
         1. Loop through all directories and files using `os.walk` starting from the specified directory.
-        2. Check if an index file named "index.html" already exists in the current directory. If so, skip that directory.
-        3. Check if the current directory matches any of the excluded directories defined in `global_vars.directories_to_exclude`.
+        2. Check if an index file named "index.html" already exists in the current directory.
            If so, skip that directory.
+        3. Check if the current directory matches any of the excluded directories defined in
+           `global_vars.directories_to_exclude`. If so, skip that directory.
         4. Create an index.html file in the current directory.
         5. Write the HTML content to the index.html file, including the directory name in the title and header.
-        6. Print a message indicating the creation of the index file.
 
-        Note: The index.html file created contains a basic HTML structure with the title and header set to "Index of [directory_name]".
-
-        Example usage:
-            create_index_files()
+        Note: The title is set to "Index of [directory_name]" and the header to "Index of [display_path]",
+        where display_path is the portion of the path starting at 'campaign'.
         """
         # Loop through all directories and files starting from the specified directory.
         for root, dirnames, filenames in os.walk(directory):
-            # Create index file in current directory.
+            # Create an index.html file in this directory if one does not exist.
             index_file_path = os.path.join(root, "index.html")
 
             # Skip this directory if index.html already exists.
@@ -353,14 +332,14 @@ class MMORPDND:
             if any(exclude in index_file_path for exclude in global_vars.directories_to_exclude):
                 continue
 
-            # Create the index.html file and write the HTML content to it
+            # Create the index.html file and write the HTML content to it.
             directory_name = os.path.basename(root)
-            # Extract the path starting from 'campaign' onward
-            campaign_index = root.find('campaign')  # Find the index where 'campaign' starts
-            if campaign_index != -1:  # Ensure 'campaign' is found
-                display_path = root[campaign_index:]  # Slice from 'campaign' to the end
+            # Extract the path starting from 'campaign' onward.
+            campaign_index = root.find('campaign')  # Find the index where 'campaign' starts.
+            if campaign_index != -1:  # Ensure 'campaign' is found.
+                display_path = root[campaign_index:]  # Slice from 'campaign' to the end.
             else:
-                display_path = root  # Fallback to full path if 'campaign' isn’t found (shouldn’t happen)
+                display_path = root  # Fallback to the full path if 'campaign' is not found.
             with open(index_file_path, 'w') as f:
                 f.write(f"<html>\n<head>\n<title>Index of {directory_name}</title>\n</head>\n<body>\n")
                 f.write(f"<h1>Index of {display_path}</h1>\n</body>\n</html>\n")
@@ -425,10 +404,10 @@ class MMORPDND:
             <li><a href="valen_shadowborn.html">valen_shadowborn</a></li>
             <li><a href="kaelar_stormcaller.html">kaelar_stormcaller</a></li>
             <li><a href="thorne_ironfist.html">thorne_ironfist</a></li>
-            <li><a href="aria_thistlewood.html">img/aria_thistlewood</a></li>
             <li><a href="stoneshaper_golem.html">stoneshaper_golem</a></li>
             <li><a href="elara_nightshade.html">elara_nightshade</a></li>
             <li><a href="foobar.html">img/foobar</a></li>
+            <li><a href="aria_thistlewood.html">img/aria_thistlewood</a></li>
         """
         lines = string.split('\n')
         img_items = []
@@ -448,35 +427,26 @@ class MMORPDND:
 
     def update_index_files(self):
         """
-        Updates all index files in the directory and subdirectories to include links to other files in the same directory.
+        Updates all index files in the directory and subdirectories to include links to other files in the same
+        directory.
 
-        Returns:
-            None.
-
-        Raises:
-            None.
-
-        This method performs the following steps:
-        1. Prints a message indicating that index files are being updated.
-        2. Retrieves a list of all HTML index files in the current directory and subdirectories, excluding any directories listed in `global_vars.directories_to_exclude`.
-        3. For each index file found:
-            - Reads the file data.
-            - Identifies the HTML files present in the same directory as the current index file.
-            - If the index links div section does not exist in the file, it adds the div section just before the closing </body> tag.
-            - Updates the index links by generating HTML code for each HTML file in the directory (excluding the index.html file) and appending it to the index links div.
+        The method performs the following steps:
+        1. Collects all HTML index files in the current directory and subdirectories, excluding any directories
+           listed in `global_vars.directories_to_exclude`.
+        2. For each index file found:
+            - Reads the file data and identifies the HTML files (plus images, directories, mp3, and txt files)
+              present in the same directory as the current index file.
+            - If the index links div section does not exist in the file, it adds the div section just before the
+              closing </body> tag.
+            - Updates the index links by generating HTML code for each file in the directory (excluding the
+              index.html file) and appending it to the index links div. The links are alphabetized, with directory
+              and image links moved to the end.
             - Replaces the old index links section in the file with the updated index links div.
             - Writes the updated file data back to the file.
-            - Prints a message indicating that the index file has been updated.
-        4. Prints a message indicating that all index.html files have been updated.
-
-        Note: The method relies on regular expressions for searching and updating the index links section in each index file.
-
-        Example usage:
-            update_index_files()
         """
         output_text("Updating index files...")
 
-        # Get list of all HTML index files in directory and subdirectories
+        # Get the list of all HTML index files in the directory and subdirectories.
         for root, dirnames, filenames in os.walk("."):
             for file in filenames:
 
@@ -487,10 +457,10 @@ class MMORPDND:
                 if file.endswith("index.html"):
                     global_vars.all_index_files.append(os.path.join(root, file))
 
-        # Loop through each index file found
+        # Loop through each index file found.
         for file in global_vars.all_index_files:
 
-            # check if the file still exists.
+            # Check if the file still exists.
             if not os.path.isfile(file):
                 output_text(f"File no longer exists: {file}", option="warning")
                 continue
@@ -498,25 +468,26 @@ class MMORPDND:
             with open(file, 'r+') as f:
                 file_data = f.read()
 
-                # Find all HTML files in same directory as current file
+                # Find all files to link (HTML files, images, directories, mp3, and txt files) in the same
+                # directory as the current index file.
                 dir_path = os.path.dirname(file)
                 files_in_dir = []
 
-                # Add each html file to the list of html files in that directory.
+                # Add each file to the list of files in that directory.
                 for file_name in os.listdir(dir_path):
                     file_path = os.path.join(dir_path, file_name)
                     if file_name.endswith(".html") or is_image_file(file_name) or os.path.isdir(
                             file_path) or file_name.endswith(".mp3") or file_name.endswith(".txt"):
                         files_in_dir.append(file_name)
 
-                # Create index links div section if it does not exist
+                # Create the index links div section if it does not exist.
                 index_links_pattern = r'<div\s+class\s*=\s*["\']indexLinks["\']\s*>.*?</div>'
                 index_links_match = re.search(index_links_pattern, file_data, re.DOTALL)
                 if not index_links_match:
                     index_links_div = '<div class="indexLinks"><ul></ul></div>'
                     file_data = re.sub(r'</body>', index_links_div + '\n</body>', file_data)
 
-                # Update index links
+                # Update the index links.
                 index_links_div_pattern = r'<div\s+class\s*=\s*["\']indexLinks["\']\s*><ul>'
                 index_links_div_match = re.search(index_links_div_pattern, file_data, re.DOTALL)
                 index_links_div = index_links_div_match.group(
@@ -545,11 +516,11 @@ class MMORPDND:
                 index_links = self.move_dir_items_to_end(index_links)
                 index_links = self.move_img_items_to_end(index_links)
 
-                # Replace index links in file
+                # Replace the index links in the file.
                 updated_data = re.sub(index_links_pattern, index_links_div + '\n' + index_links + '</ul></div>',
                                       file_data, flags=re.DOTALL)
 
-                # Write updated file data to file
+                # Write the updated file data back to the file.
                 f.seek(0)
                 f.write(updated_data)
                 f.truncate()
@@ -559,22 +530,17 @@ class MMORPDND:
 
     def update_headers(self, directory=global_vars.root_dir):
         """
-        Updates the headers of HTML files in the specified directory and its subdirectories to match a predefined template.
+        Updates the headers of HTML files in the specified directory and its subdirectories to match a predefined
+        template.
 
         Args:
             directory (str): The directory path to update the HTML files in. Defaults to global_vars.root_dir.
 
-        Returns:
-            None.
-
-        Raises:
-            None.
-
         This method performs the following steps:
         1. Loop through all HTML files in the specified directory and its subdirectories.
         2. For each HTML file found that does not contain "template" in its filename:
-            - Read the contents of the HTML file.
             - Check if the file is in the list of directories to exclude.
+            - Read the contents of the HTML file.
             - Read the contents of the header template file.
             - Replace the header section in the HTML file with the contents of the template.
             - Generate a title based on the filename and replace the title section in the HTML file.
@@ -583,20 +549,15 @@ class MMORPDND:
             - Create the correct link path for the CSS file.
             - Replace the placeholder in the HTML file with the link to the CSS file.
             - Overwrite the HTML file with the updated contents.
-            - Print a progress update indicating the file that has been updated.
-        3. Print a message indicating that the headers and CSS have been updated in all relevant HTML files.
 
         Note: The method relies on regular expressions for pattern matching and modification.
-
-        Example usage:
-            update_headers()
         """
-        # Loop through all HTML files in the current directory and its subdirectories
+        # Loop through all HTML files in the current directory and its subdirectories.
         for root, dirnames, filenames in os.walk(directory):
             for filename in filenames:
-                # check for html file and if "Template" is in filename.
+                # Process HTML files, skipping template files.
                 if filename.endswith(".html") and "template" not in filename:
-                    # Read the contents of the HTML file
+                    # Get the path to the HTML file.
                     file_path = os.path.join(root, filename)
 
                     # Check if we are looking at a file in our exclude list.
@@ -606,79 +567,67 @@ class MMORPDND:
                     with open(file_path, "r") as f:
                         contents = f.read()
 
-                    # Read the contents of the template file
+                    # Read the contents of the template file.
                     with open(global_vars.header_template_file, "r") as f:
                         template = f.read()
 
-                    # Replace the header section with the contents of the template
+                    # Replace the header section with the contents of the template.
                     contents = re.sub(global_vars.header_regex, template, contents)
 
                     title = "<title>" + filename.split('.')[0].replace('_', ' ') + "</title>"
                     output_text(f"title: {title}")
 
-                    # Replace the title section with the file name
+                    # Replace the title with one generated from the file name.
                     contents = re.sub(global_vars.title_regex, title, contents)
 
-                    # Determine the relative path to the CSS file
+                    # Determine the relative path to the CSS file.
                     css_relative_path = os.path.relpath(global_vars.css_path, start=root)
 
-                    # Determine the number of subdirectories between the HTML file and the CSS file
+                    # Determine the number of subdirectories between the HTML file and the CSS file.
                     num_subdirs = css_relative_path.count(os.sep) - 1
 
-                    # Create the correct link path for the CSS file
+                    # Create the correct link path for the CSS file.
                     link_path = "../" * num_subdirs + global_vars.css_path
 
-                    # Replace the placeholder with the link to the CSS file
+                    # Replace the placeholder with the link to the CSS file.
                     contents = contents.replace("%OPENAICSS%", f'<link href="{link_path}" rel="stylesheet"/>')
 
-                    # Overwrite the HTML file with the updated contents 
+                    # Overwrite the HTML file with the updated contents.
                     with open(file_path, "w") as f:
                         f.write(contents)
 
-                    output_text(f"Updated head and css in {file_path}")  # Print progress update
+                    output_text(f"Updated head and css in {file_path}")
 
 
     def update_navigation(self, directory=global_vars.root_dir):
         """
-        Updates the navigation block of HTML files in the specified directory and its subdirectories to match a predefined template.
+        Updates the navigation block of HTML files in the specified directory and its subdirectories to match a
+        predefined template.
 
         Args:
             directory (str): The directory path to update the HTML files in. Defaults to global_vars.root_dir.
 
-        Returns:
-            None.
-
-        Raises:
-            None.
-
         This method performs the following steps:
         1. Loop through all HTML files in the specified directory and its subdirectories.
         2. For each HTML file found that does not contain "template" in its filename:
-            - Read the contents of the HTML file.
             - Check if the file is in the list of directories to exclude.
-            - Print a progress message indicating the file being processed.
+            - Read the contents of the HTML file.
             - Read the contents of the navigation template file.
             - Find the navigation block in the original HTML file using a regular expression.
             - If a navigation block is found:
                 - Replace the navigation block in the HTML file with the contents of the template.
                 - Write the modified HTML back to the file.
-                - Print a message indicating that the navigation block has been replaced.
             - If no navigation block is found:
-                - Print a message indicating that the navigation block was not found.
                 - Insert the navigation contents at the start of the body tag in the HTML file.
                 - Overwrite the file with the updated contents.
-                - Print a message indicating that the navigation contents have been inserted.
 
         Note: The method relies on regular expressions for pattern matching and modification.
-
-        Example usage:
-            update_navigation()
         """
-        # loop through all files in directory and subdirectories
+        # Loop through all files in the directory and subdirectories.
         for root, dirnames, filenames in os.walk(directory):
             for filename in filenames:
                 if filename.endswith(".html") and "template" not in filename:
-                    # open the file and read the contents
+                    # Get the path to the HTML file.
                     file_path = os.path.join(root, filename)
 
                     # Check if we are looking at a file in our exclude list.
@@ -691,20 +640,20 @@ class MMORPDND:
                     with open(file_path, "r") as file:
                         contents = file.read()
 
-                    # open the nav file and read the contents
+                    # Open the nav template file and read the contents.
                     with open(global_vars.nav_template_file, "r") as file:
                         nav_contents = file.read()
 
-                    # Find the navigation block in the original HTML file
+                    # Find the navigation block in the original HTML file.
                     navRegex = re.compile(r'<div class="navigation">(.*?)</div>', re.DOTALL)
                     navMatch = navRegex.search(contents)
 
                     if navMatch:
                         output_text(" -- Found navigation block")
-                        # Replace the navigation block with the contents of the template
+                        # Replace the navigation block with the contents of the template.
                         contents = contents.replace(navMatch.group(0), nav_contents)
 
-                        # Write the modified HTML back to the file
+                        # Write the modified HTML back to the file.
                         with open(file_path, 'w') as f:
                             f.write(contents)
 
@@ -712,10 +661,10 @@ class MMORPDND:
                     else:
                         output_text(" -- Navigation block not found!")
 
-                        # insert the nav contents at the start of the body tag
+                        # Insert the nav contents at the start of the body tag.
                         new_contents = contents.replace("<body>", f"<body>\n{nav_contents}")
 
-                        # overwrite the file with the new contents
+                        # Overwrite the file with the new contents.
                         with open(file_path, "w") as file:
                             file.write(new_contents)
 
@@ -729,14 +678,8 @@ class MMORPDND:
         Args:
             directory (str): The directory path to beautify the files in. Defaults to global_vars.root_dir.
 
-        Returns:
-            None.
-
-        Raises:
-            None.
-
         This method performs the following steps:
-        1. Modifies the directories_to_exclude list to include template and CSS files.
+        1. Copies the directories_to_exclude list and removes the template and CSS directories from it.
         2. Loops through all files and subdirectories in the specified directory.
         3. For each HTML or CSS file found (excluding those in the modified directories_to_exclude list):
             - Constructs the file path.
@@ -747,15 +690,15 @@ class MMORPDND:
             - If the file is a CSS file:
                 - Uses cssbeautifier to prettify the CSS code.
             - Writes the prettified code back to the file.
-            - Prints a message indicating that the file has been prettified.
 
-        Note: The method relies on BeautifulSoup for HTML parsing and prettifying, and cssbeautifier for CSS prettifying.
+        Note: The method relies on BeautifulSoup for HTML parsing and prettifying, and cssbeautifier for CSS
+        prettifying.
 
         Example usage:
-            navigator = Navigator()
+            navigator = MMORPDND()
             navigator.beautify_files()
         """
-        # Modify our exclude list to include template and css files.
+        # Copy the exclude list and remove the templates and css entries so those files get processed.
         modified_directories_to_exclude = global_vars.directories_to_exclude[:]
         if "templates" in modified_directories_to_exclude:
             modified_directories_to_exclude.remove("templates")
@@ -763,9 +706,9 @@ class MMORPDND:
         if "css" in modified_directories_to_exclude:
             modified_directories_to_exclude.remove("css")
 
-        # Loop through all files and subdirectories in the directory
+        # Loop through all files and subdirectories in the directory.
         for root, dirnames, filenames in os.walk(directory):
-            # Loop through all HTML files in the current directory
+            # Loop through all files in the current directory.
             for file in filenames:
                 file_path = os.path.join(root, file)
 
@@ -776,27 +719,27 @@ class MMORPDND:
                 if not file.endswith(".html") and not file.endswith(".css"):
                     continue
 
-                # Read in the HTML file
+                # Read in the contents of the file.
                 output_text(f"file_path : {file_path}")
                 with open(file_path, "r") as f:
                     contents = f.read()
 
-                # html files.
+                # HTML files.
                 if file.endswith(".html"):
-                    # Use BeautifulSoup to parse the HTML and prettify it
+                    # Use BeautifulSoup to parse the HTML and prettify it.
                     soup = BeautifulSoup(contents, "html.parser")
                     prettified_content = soup.prettify()
 
-                    # This section fixes a bug with the newline and spaces on the newline adding a space before the commas.
+                    # This section fixes a bug where prettifying added spaces and newlines before the commas.
                     prettified_content = re.sub(r'[\s\n]+,', ',', prettified_content)
                     prettified_content = re.sub(r'[\s\n]+</a>,', '</a>,', prettified_content)
 
-                # html files.
+                # CSS files.
                 elif file.endswith(".css"):
-                    # Use cssbeautifier to prettify the CSS code
+                    # Use cssbeautifier to prettify the CSS code.
                     prettified_content = beautify(contents)
 
-                # Write the prettified code back to the file
+                # Write the prettified code back to the file.
                 with open(file_path, "w") as f:
                     f.write(prettified_content)
 
@@ -808,10 +751,11 @@ class MMORPDND:
         Finds all HTML files (not index.html files) in a directory and its subdirectories.
 
         Args:
-            directory: The directory to search. Defaults to the current directory.
-        Return: 
+            directory (str): The directory to search. Defaults to global_vars.root_dir.
+
+        Returns:
             A list of dictionaries containing the name (without extension), name (with extension), and full path
-                 of each HTML file found.
+            of each HTML file found.
         """
         html_files = []
         for root, dirnames, filenames in os.walk(directory):
@@ -866,12 +810,8 @@ class MMORPDND:
         and print warnings for removed links.
     
         Args:
-            self: Instance of the class containing the is_valid_link method.
             file_path (str): The file path of the HTML file to process.
-    
-        Returns:
-            None
-    
+
         Notes:
             - Skips links starting with 'http://', 'https://', containing '/music/', or equal to '#'.
             - Invalid links are removed by unwrapping <a> tags, keeping the enclosed text.
@@ -891,13 +831,13 @@ class MMORPDND:
         for tag in soup.find_all('a', href=True):
             link = tag['href']
             
-            # skip music links, web links, and navigation links.
+            # Skip music links, web links, and navigation links.
             if link == "#" or "/music/" in link or link.startswith(('http://', 'https://')):
                 continue
                 
             if not self.is_valid_link(link, base_path):
                 invalid_links.append(link)
-                tag.unwrap()  # Remove the link but keep the text
+                tag.unwrap()  # Remove the link but keep the text.
 
         if invalid_links:
             with open(file_path, 'w', encoding='utf-8') as file:
@@ -911,12 +851,8 @@ class MMORPDND:
         Process all HTML files in a directory to remove invalid local links and print warnings for removed links.
         
         Args:
-            self: Instance of the class containing get_all_html_files and remove_broken_links_from_html_file methods.
             root_folder (str, optional): The root directory containing all HTML files. Defaults to global_vars.root_dir.
-        
-        Returns:
-            None
-        
+
         Notes:
             - Uses get_all_html_files to retrieve HTML files from the root directory.
             - Skips files in directories listed in global_vars.directories_to_exclude.
@@ -939,12 +875,8 @@ class MMORPDND:
         Update HTML files by linking occurrences of file names in body text to their corresponding files.
         
         Args:
-            self: Instance of the class containing the find_all_html_files method.
             directory (str, optional): The directory to search for HTML files. Defaults to global_vars.root_dir.
-        
-        Returns:
-            None
-        
+
         Notes:
             - Retrieves HTML files using find_all_html_files.
             - Skips files containing '_public' in their path.
@@ -956,20 +888,20 @@ class MMORPDND:
 
         # Sort html_files by length, longest file names first for linking names. This fixes a bug with
         # file names that contain others not being the primary link chosen.
-        search_words = sorted(html_files, key=len, reverse=True)
+        search_words = sorted(html_files, key=lambda x: len(x['name_no_ext']), reverse=True)
         
-        # keep track of which number we're on.
+        # Keep track of which number we're on.
         index = 0        
-        # Get the total number of items in html_files
+        # Get the total number of items in html_files.
         total = len(html_files)
-        # Calculate the width for the progress display (based on the total number of items)
+        # Calculate the width for the progress display (based on the total number of items).
         width = len(str(total))
         
-        # Search the body text of each HTML file for the search strings
+        # Search the body text of each HTML file for the search strings.
         for file_info in html_files:
             index += 1
             
-            # Calculate the percentage
+            # Calculate the percentage.
             percentage = int(index / total * 100.0)
             
             # Format the progress with padding based on total number of files.
@@ -983,11 +915,11 @@ class MMORPDND:
             with open(file_path, 'r') as f:
                 content = f.read()
 
-            # Use regular expressions to find the body text of the HTML file
+            # Use regular expressions to find the body text of the HTML file.
             body_match = re.search("<body.*?>(.*?)</body>", content, flags=re.DOTALL)
             if body_match:
                 body_text = body_match.group(1)
-                # Search the body text for the search string
+                # Search the body text for each search string.
                 for search_word in search_words:
                     search_string = search_word['name_no_ext']                    
                     
@@ -995,21 +927,15 @@ class MMORPDND:
                     if "_public" in search_string:
                         continue
 
-                    # No need to link it it's to the current file.
+                    # No need to link it if it's the current file.
                     if search_string == file_info['name_no_ext']:
                         continue
 
                     # Define the patterns to search for.
                     patterns = []
-                    # Append a regular expression pattern to the `patterns` list
-                    # The pattern matches the exact word `search_string` as a standalone word, avoiding matches within HTML tags or attributes
-                    # The `(?ix)` flags enable case-insensitive and verbose mode for the regular expression
-                    # The `(?<![-/">])` negative lookbehind ensures that the word is not preceded by certain characters (-, /, ", or >)
-                    # The `(?<!>)` negative lookbehind ensures that the word is not preceded by the > character (to exclude matches within HTML tags)
-                    # The `\b` word boundary markers ensure that the word is not part of a larger word
-                    # The `re.escape(search_string)` escapes any special characters in the search_string to treat it literally
-                    # The `(?<![-/.])` negative lookbehind ensures that the word is not preceded by certain characters (-, /, or .) to exclude matches within URLs or file paths
-                    # The `(?![^<]*<\/a>)` negative lookahead ensures that the word is not followed by </a> to exclude matches within HTML anchor tags
+                    # Each pattern matches the word (case-insensitive) as a standalone word, with word
+                    # boundaries so it is not part of a larger word. The lookarounds prevent matches
+                    # inside HTML tags or attributes, URLs or file paths, and existing anchor text.
                     patterns.append(
                         r'(?ix)(?<![-/">])(?<!>)\b{}\b(?<![-/.])(?![^<]*<\/a>)'.format(re.escape(search_string)))
                     patterns.append(r'(?ix)(?<![-/">])(?<!>)\b{}\b(?<![-/.])(?![^<]*<\/a>)'.format(
@@ -1041,7 +967,7 @@ class MMORPDND:
                             output_text(" -- {0} found in {1}".format(search_string, file_path))
                             link_path = get_relative_path(file_path, search_word['full_path'])
 
-                            # Replace the search string with the new string
+                            # Replace the search string with the new string.
                             new_string = "<a href=\"{0}\">{1}</a>".format(link_path, search_string.replace('_', ' '))
                             new_body_text = re.sub(pattern, new_string, body_text)
                             body_text = new_body_text
@@ -1051,16 +977,16 @@ class MMORPDND:
                             content = re.sub(r"<body>", "<body" + body_tags.group(1) + ">", content, flags=re.DOTALL)
                             output_text(" -- Replacing {0} with {1}".format(search_string, new_string))
 
-                            # Write the modified HTML file
+                            # Write the modified content back to the file.
                             with open(file_path, "w") as f:
                                 f.write(content)
 
 
     def publicize_file(self, file_path):
         """
-        Remove the navigation bar from an HTML file and save the modified content.
+        Removes the navigation bar from an HTML file and saves the modified content.
         This will save the updated content to a file with '_public' appended before
-        the html prefix.
+        the .html extension.
         
         Note: This method assumes that the file is an HTML file.
 
@@ -1068,24 +994,24 @@ class MMORPDND:
             file_path (str): The path to the HTML file to be processed.
 
         Returns:
-            The name of the output file.
+            The path of the output file.
         """
-        # Read the content of the HTML file
+        # Read the content of the HTML file.
         with open(file_path, 'r', encoding='utf-8') as file:
             content = file.read()
 
-        # Parse the HTML content
+        # Parse the HTML content.
         soup = BeautifulSoup(content, 'lxml')
 
-        # Find the navigation bar
+        # Find the navigation bar.
         nav_bar = soup.find('div', class_='navigation')
 
-        # Remove the navigation bar if it exists
+        # Remove the navigation bar if it exists.
         if nav_bar:
             nav_bar.decompose()
 
         output_file = file_path[0:-5] + "_public.html"
-        # Write the modified HTML back to the file
+        # Write the modified HTML to the output file.
         with open(output_file, 'w', encoding='utf-8') as file:
             file.write(str(soup))
             
@@ -1098,19 +1024,16 @@ class MMORPDND:
         update the link to point to the public file. Otherwise, remove the link entirely.
 
         Args:
-            public_file_path: The public file path.
-
-        Returns:
-            None
+            public_file_path (str): The path to the public HTML file to update.
         """
-        # Read the content of the HTML file
+        # Read the content of the HTML file.
         with open(public_file_path, 'r', encoding='utf-8') as file:
             content = file.read()
 
-        # Parse the HTML content
+        # Parse the HTML content.
         soup = BeautifulSoup(content, 'lxml')
-        
-        # Get the directory of the original file
+
+        # Get the directory of the original file.
         original_dir = os.path.dirname(public_file_path)
         
         for a_tag in soup.find_all('a'):
@@ -1121,20 +1044,20 @@ class MMORPDND:
                     print(f"Ignoring link for {href}")
                     continue
                     
-                # Construct the public version filename
+                # Construct the public version filename.
                 public_version = href[:-5] + '_public.html'
                 public_path = os.path.join(original_dir, public_version)
 
                 if os.path.exists(public_path):
                     print(f"Public link exists for {public_path}")
-                    # Update the href to the public version
+                    # Update the href to the public version.
                     a_tag['href'] = public_version
                 else:                
                     print(f"Removing link for {href}")
-                    # Remove the link but keep the text
+                    # Remove the link but keep the text.
                     a_tag.replace_with(a_tag.text)    
                     
-        # Write the modified HTML back to the file
+        # Write the modified HTML back to the file.
         with open(public_file_path, 'w', encoding='utf-8') as file:
             file.write(str(soup))
 
@@ -1147,22 +1070,22 @@ class MMORPDND:
             public_files_list (str): The path to the text file containing the list of HTML files.
 
         Returns:
-            The list of files to process.
+            list: The list of files to process.
         """
         files = []
         
-        # Read the list of filenames from the file
+        # Read the list of filenames from the file.
         with open(public_files_list, 'r', encoding='utf-8') as file:
             file_list = file.readlines()
 
-        # Process each file in the list
+        # Process each file in the list.
         for file_path in file_list:
             if "#" == file_path[0] or file_path.strip() == 0:
                 continue
-            # Remove any leading/trailing whitespace characters, including newlines
+            # Strip whitespace and make the path relative to the script directory.
             file_path = global_vars.script_dir + "/" + file_path.strip()
 
-            # Check if the file exists
+            # Check if the file exists.
             if os.path.exists(file_path):
                 print(f'File found: {file_path}')
                 files.append(file_path)
@@ -1174,20 +1097,20 @@ class MMORPDND:
 
     def publicize_files(self):
         """
-        Publicize files.
+        Creates public copies of the files listed in templates/lists/public_files.list.
 
-        Example usage:
-            publicize_files()
+        Each listed file gets a '_public.html' copy with its navigation removed and its links
+        updated to point to public copies or removed.
         """
         
-        # Path to the text file containing the list of HTML files
+        # Path to the text file containing the list of HTML files.
         public_files_list = 'templates/lists/public_files.list'
         
-        # Check if the file exists
+        # Check if the file exists.
         if os.path.exists(public_files_list):
             output_text(f'Public Files list file: {public_files_list}')
 
-            # Process the files listed in the file
+            # Process the files listed in the file.
             files = self.get_file_list(public_files_list)
             
             # Store a list of the public files.
@@ -1222,17 +1145,17 @@ class MMORPDND_GUI:
         self.gui.title("MMORPDND")
         self.gui.geometry("300x500")
 
-        # set the background color to black
+        # Set the background color to black.
         self.gui.configure(bg="black")
 
-        # Load icon image
+        # Load icon image.
         icon = PhotoImage(file='{}/mmorpdnd.png'.format(global_vars.root_dir))
-        # Set icon image
+        # Set icon image.
         self.gui.tk.call('wm', 'iconphoto', self.gui._w, icon)
 
-        # Create the menu bar
+        # Create the menu bar.
         menubar = tk.Menu(self.gui)
-        # Create a file menu and add it to the menu bar   
+        # Create a file menu and add it to the menu bar.
         filemenu = tk.Menu(menubar, tearoff=0)
         filemenu.add_command(label="Exit", command=self.gui.quit)
 
@@ -1298,7 +1221,7 @@ class MMORPDND_GUI:
 
     def test_all(self):
         """
-        This method will update all files.
+        This method will update all files, plus dummy HTML file creation, for testing.
         """
         self.create_directories()
         self.create_dummy_html_files()
@@ -1317,7 +1240,7 @@ class MMORPDND_GUI:
         """
         This method will update all files.
 
-        Note: The order of these matter!
+        Note: The order of these calls matter!
         """
         self.create_directories()
         self.create_index_files()
@@ -1363,7 +1286,6 @@ class MMORPDND_GUI:
     	
 
 def main():
-    # main method code here
     gui = MMORPDND_GUI()
 
     if args.test:
@@ -1387,7 +1309,7 @@ if __name__ == '__main__':
     from cssbeautifier import beautify
     from bs4 import BeautifulSoup
     
-    # Move the args here so they are not ran when importing this script as a package/module for testing.
+    # Move the args here so they are not run when importing this script as a package/module for testing.
     parser = argparse.ArgumentParser(description='MMORPDND Tools and apps.')
     parser.add_argument('-t', '--test', action='store_true', help='Runs the test-all feature then exits.')
     parser.add_argument('-u', '--update', action='store_true', help='Runs the update_all feature then exits.')
