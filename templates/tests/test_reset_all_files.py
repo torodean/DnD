@@ -4,7 +4,7 @@ import pytest
 import tempfile
 import sys
 sys.path.append('../')
-from reset_all_files import copy_images
+from reset_all_files import move_images
 from reset_all_files import delete_html_files
 from reset_all_files import move_input_files
 
@@ -36,12 +36,13 @@ def temp_directories():
     yield source_dir, dest_dir
 
 
-def test_copy_images(temp_directories):
+def test_move_images(temp_directories):
     """
-    Test case to verify copying image files.
+    Test case to verify moving image files.
 
     This test function creates some image files within the 'img' folder of the temporary source directory,
-    calls the copy_images function, and verifies that the image files are successfully copied to the destination directory.
+    calls the move_images function, and verifies that the image files are successfully moved to the destination
+    directory.
 
     Args:
         temp_directories (Tuple[str, str]): Paths of the temporary source and destination directories.
@@ -69,26 +70,33 @@ def test_copy_images(temp_directories):
     print(f"Contents of {img_dir} before copying:")
     print(os.listdir(img_dir))
 
-    # Call the function to copy image files
-    copy_images(source_dir, dest_dir)
+    # Call the function to move image files
+    move_images(source_dir, dest_dir)
         
-    # Print contents of the destination directory before copying
-    print("Contents of destination directory after copying:")
+    # Print contents of the destination directory after moving
+    print("Contents of destination directory after moving:")
     print(os.listdir(dest_dir))
     
-    # Verify that the image files are copied to the destination directory
+    # Verify that the image files are moved to the destination directory
     assert os.path.exists(os.path.join(dest_dir, 'image1.png'))
     assert os.path.exists(os.path.join(dest_dir, 'image2.jpg'))
     assert os.path.exists(os.path.join(dest_dir, 'image3.jpeg'))
     assert os.path.exists(os.path.join(dest_dir, 'image4.gif'))
     assert not os.path.exists(os.path.join(dest_dir, 'text_file.txt'))
 
+    # Verify that the image files no longer exist in the source directory
+    assert not os.path.exists(os.path.join(img_dir, 'image1.png'))
+    assert not os.path.exists(os.path.join(img_dir, 'image2.jpg'))
+    assert not os.path.exists(os.path.join(img_dir, 'image3.jpeg'))
+    assert not os.path.exists(os.path.join(img_dir, 'image4.gif'))
+    assert os.path.exists(os.path.join(img_dir, 'text_file.txt'))
 
-def test_copy_images_no_images(temp_directories):
+
+def test_move_images_no_images(temp_directories):
     """
     Test case to verify behavior when no image files are present.
 
-    This test function calls the copy_images function when no image files are present within the
+    This test function calls the move_images function when no image files are present within the
     'img' folder of the temporary source directory and verifies that nothing is copied.
 
     Args:
@@ -105,23 +113,23 @@ def test_copy_images_no_images(temp_directories):
     print(f"Contents of {img_dir} before copying:")
     print(os.listdir(img_dir))
 
-    # Call the function to copy image files from an empty 'img' folder
-    copy_images(source_dir, dest_dir)
+    # Call the function to move image files from an empty 'img' folder
+    move_images(source_dir, dest_dir)
         
-    # Print contents of the destination directory before copying
-    print("Contents of destination directory after copying:")
+    # Print contents of the destination directory after moving
+    print("Contents of destination directory after moving:")
     print(os.listdir(dest_dir))
 
-    # Verify that no files are copied
+    # Verify that no files are moved
     assert not os.listdir(dest_dir)
 
 
-def test_copy_images_with_non_image_files(temp_directories):
+def test_move_images_with_non_image_files(temp_directories):
     """
     Test case to verify behavior with non-image files present.
 
     This test function creates some files other than images within the temporary source directory,
-    calls the copy_images function, and verifies that only image files are copied to the destination directory
+    calls the move_images function, and verifies that only image files are moved to the destination directory
     while other files remain untouched.
 
     Args:
@@ -144,16 +152,78 @@ def test_copy_images_with_non_image_files(temp_directories):
     print("Contents of img directory before copying:")
     print(os.listdir(source_dir))
 
-    # Call the function to copy images
-    copy_images(source_dir, dest_dir)
+    # Call the function to move images
+    move_images(source_dir, dest_dir)
         
-    # Print contents of the destination directory before copying
-    print("Contents of destination directory after copying:")
+    # Print contents of the destination directory after moving
+    print("Contents of destination directory after moving:")
     print(os.listdir(dest_dir))
 
-    # Verify that only image files are copied
+    # Verify that only image files are moved
     assert not os.path.exists(os.path.join(dest_dir, 'file1.txt'))
     assert not os.path.exists(os.path.join(dest_dir, 'file2.txt'))
+
+
+def test_move_images_identical_duplicate(temp_directories):
+    """
+    Test case to verify behavior when an identical duplicate image already exists at the destination.
+
+    This test function creates an image file in the destination directory and an identical image file within
+    the 'img' folder of the temporary source directory, calls the move_images function, and verifies that the
+    duplicate source file is deleted while the destination file is kept.
+
+    Args:
+        temp_directories (Tuple[str, str]): Paths of the temporary source and destination directories.
+    """
+    source_dir, dest_dir = temp_directories
+
+    # Create 'img' folder in the temporary source directory
+    img_dir = os.path.join(source_dir, 'img')
+    os.makedirs(img_dir)
+
+    # Create an identical image file in the source and destination directories
+    with open(os.path.join(img_dir, 'image1.png'), 'w') as f:
+        f.write("Sample image content")
+    with open(os.path.join(dest_dir, 'image1.png'), 'w') as f:
+        f.write("Sample image content")
+
+    # Call the function to move image files
+    move_images(source_dir, dest_dir)
+
+    # Verify that the duplicate source file was deleted and the destination file was kept
+    assert not os.path.exists(os.path.join(img_dir, 'image1.png'))
+    assert os.path.exists(os.path.join(dest_dir, 'image1.png'))
+
+
+def test_move_images_conflicting_duplicate(temp_directories):
+    """
+    Test case to verify behavior when a conflicting duplicate image already exists at the destination.
+
+    This test function creates an image file in the destination directory and a different image file with the
+    same name within the 'img' folder of the temporary source directory, calls the move_images function, and
+    verifies that both files are kept so the conflict can be resolved manually.
+
+    Args:
+        temp_directories (Tuple[str, str]): Paths of the temporary source and destination directories.
+    """
+    source_dir, dest_dir = temp_directories
+
+    # Create 'img' folder in the temporary source directory
+    img_dir = os.path.join(source_dir, 'img')
+    os.makedirs(img_dir)
+
+    # Create two different image files with the same name in the source and destination directories
+    with open(os.path.join(img_dir, 'image1.png'), 'w') as f:
+        f.write("Source image content")
+    with open(os.path.join(dest_dir, 'image1.png'), 'w') as f:
+        f.write("Destination image content")
+
+    # Call the function to move image files
+    move_images(source_dir, dest_dir)
+
+    # Verify that both conflicting files are kept
+    assert os.path.exists(os.path.join(img_dir, 'image1.png'))
+    assert os.path.exists(os.path.join(dest_dir, 'image1.png'))
 
 
 def test_delete_html_files(temp_directory):
