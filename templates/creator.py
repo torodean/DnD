@@ -54,11 +54,13 @@ def get_youtube_video_name(url):
         >>> print(title)
         "Rick Astley - Never Gonna Give You Up (Official Music Video)"
     """
+    if not music_available:
+        return None
     try:
-        # Create a YouTube object with the provided URL
+        # Create a YouTube object with the provided URL.
         yt = YouTube(url)
 
-        # Get the video title
+        # Get the video title.
         video_title = yt.title
 
         return video_title
@@ -159,7 +161,7 @@ def calculate_hp(class_type: str, level: int, constitution: int) -> int:
     based on their class, level, and constitution modifier.
 
     Args:
-        class_type (str): The character's class (e.g. 'fighter', 'wizard', 'rogue', etc.).
+        class_type (str): The character's class (e.g., 'fighter', 'wizard', 'rogue', etc.).
         level (int): The character's level, between 1 and 20.
         constitution (int): The character's constitution score, between 1 and 30.
 
@@ -171,9 +173,9 @@ def calculate_hp(class_type: str, level: int, constitution: int) -> int:
         ValueError: If the given class_type is not recognized.
     """
     hit_die = 0
-    class_type = class_type.lower() # ensure it's lowercase.
+    class_type = class_type.lower() # Ensure it's lowercase.
 
-    # Determine hit die for the class
+    # Determine hit die for the class.
     if class_type == 'barbarian':
         hit_die = 12
     elif class_type == 'fighter' or class_type == 'paladin' or class_type == 'ranger' or class_type == 'blood hunter':
@@ -185,15 +187,15 @@ def calculate_hp(class_type: str, level: int, constitution: int) -> int:
     else:
         raise ValueError(f"Invalid or unsupported class type of {class_type}.")
 
-    # Calculate base hit points
+    # Calculate base hit points.
     base_hp = hit_die + (constitution - 10) // 2
 
     additional_hp = 0
-    # Calculate additional hit points based on level
+    # Calculate additional hit points based on level.
     for i in range(1, level):
         additional_hp += random.randint(1, hit_die) + ((constitution - 10) // 2)
 
-    # Calculate total hit points
+    # Calculate total hit points.
     total_hp = base_hp + additional_hp
 
     return total_hp
@@ -311,14 +313,14 @@ def adjust_stats_for_level(assigned_stats, level):
     output_text(f"level {level} awards {bonus_points} bonus attribute points", "note")
     output_text(f"Original attributes: {assigned_stats}")
 
-    # Sort the dictionary by descending values   
+    # Sort the dictionary by descending values.
     sorted_dict = dict(sorted(assigned_stats.items(), key=lambda item: item[1], reverse=True))
     output_text(sorted_dict)
 
-    # Calculate the maximum possible value for each key, without exceeding 22
+    # Calculate the maximum possible value for each key, without exceeding 22.
     max_value = 22
 
-    # Distribute bonus_points among the highest keys without exceeding 22
+    # Distribute bonus_points among the highest keys without exceeding 22.
     for key in sorted_dict.keys():
         if sorted_dict[key] == 22 or bonus_points == 0:
             continue
@@ -340,13 +342,13 @@ def generate_character_stats(character_class, level=1):
     Returns:
         list: The list of six stats.
     """
-    # Get the stat priority for the character's class
+    # Get the stat priority for the character's class.
     stat_priority = get_stat_priority(character_class)
 
-    # Roll 4d6 and drop the lowest die for each of the six stats
+    # Roll 4d6 and drop the lowest die for each of the six stats.
     stats = [roll_4d6_drop_lowest() for _ in range(6)]
 
-    # Assign the stats based on the stat priority for the character's class
+    # Assign the stats based on the stat priority for the character's class.
     assigned_stats = {}
     for stat_name in stat_priority:
         stat_value = max(stats)
@@ -392,16 +394,16 @@ def copy_file_to_directory(file_path, directory_path):
         None
     """
 
-    # Check if the file exists
+    # Check if the file exists.
     if not os.path.isfile(file_path):
         raise ValueError(f"File does not exist: {file_path}. Cannot Copy.")
 
-    # Check if the directory exists
+    # Check if the directory exists.
     ensure_directory_exists(directory_path)
 
     new_file = directory_path + "/" + file_path.split('/')[-1].strip()
     if not os.path.isfile(new_file):
-        # Copy the file to the directory
+        # Copy the file to the directory.
         output_text(f"Copying {file_path} to {directory_path}", "note")
         shutil.copy(file_path, directory_path)
         output_text(f"File {file_path} copied to {directory_path}", "note")
@@ -423,16 +425,16 @@ def move_file_to_directory(file_path, directory_path):
     Returns:
         None
     """
-    # Check if the file exists
+    # Check if the file exists.
     if not os.path.isfile(file_path):
         raise ValueError("File does not exist")
 
-    # Check if the directory exists
+    # Check if the directory exists.
     ensure_directory_exists(directory_path)
 
     new_file = os.path.join(directory_path, os.path.basename(file_path))
     if not os.path.isfile(new_file):
-        # Move the file to the directory
+        # Move the file to the directory.
         output_text(f"Moving {file_path} to {directory_path}", "note")
         shutil.move(file_path, directory_path)
         output_text(f"File {file_path} moved to {directory_path}", "note")
@@ -449,10 +451,10 @@ def print_prob_matrix(prob_matrix):
         where each key is an input character and the corresponding value is a dictionary
         of output characters and their probabilities.
     """
-    # Convert the probability matrix to a JSON string with indentation and line breaks
+    # Convert the probability matrix to a JSON string with indentation and line breaks.
     json_str = json.dumps(prob_matrix, indent=4, sort_keys=True)
 
-    # Print the JSON string
+    # Print the JSON string.
     output_text(json_str)
 
 
@@ -482,29 +484,29 @@ def generate_prob_matrix(words):
         'h': {'t': 1.0}
     }
 
-    Note that the probabilities for each output character are normalized so that they sum to 1.0.
+    The probabilities for each output character are normalized so that they sum to 1.0.
     """
-    # Create an empty dictionary to store the probability matrix
+    # Create an empty dictionary to store the probability matrix.
     prob_matrix = {}
 
-    # Iterate over the words in the list
+    # Iterate over the words in the list.
     for word in words:
-        # Iterate over the characters in the word
+        # Iterate over the characters in the word.
         for i in range(len(word)):
             input_char = word[i]
 
-            # Get the dictionary of output characters and their counts for this input character
+            # Get the dictionary of output characters and their counts for this input character.
             output_counts = prob_matrix.get(input_char, {})
 
-            # Increment the count for the next character in the word, if there is one
+            # Increment the count for the next character in the word, if there is one.
             if i < len(word) - 1:
                 output_char = word[i + 1]
                 output_counts[output_char] = output_counts.get(output_char, 0) + 1
 
-            # Update the dictionary for this input character in the probability matrix
+            # Update the dictionary for this input character in the probability matrix.
             prob_matrix[input_char] = output_counts
 
-    # Convert the counts in the probability matrix to probabilities
+    # Convert the counts in the probability matrix to probabilities.
     for input_char, output_counts in prob_matrix.items():
         total_count = sum(output_counts.values())
         output_probs = {output_char: count / total_count for output_char, count in output_counts.items()}
@@ -565,10 +567,10 @@ def generate_word(prob_matrix, min_length=4, max_length=10):
             d. Update the word and the input character for the next iteration.
         4. Return the generated word.
     """
-    # Choose a random length between min_length and max_length
+    # Choose a random length between min_length and max_length.
     length = random.randint(min_length, max_length)
 
-    # Initialize the word with a random input character
+    # Initialize the word with a random input character.
     input_char = random.choice(list(prob_matrix.keys()))
     while prob_matrix.get(input_char) is None or not prob_matrix.get(input_char):
         # print(f"reloading {input_char}")
@@ -577,7 +579,7 @@ def generate_word(prob_matrix, min_length=4, max_length=10):
     # print(f"input_char: {input_char}")
     word = input_char
 
-    # Generate the next (length - 1) characters based on the probabilities in the matrix
+    # Generate the next (length - 1) characters based on the probabilities in the matrix.
     for i in range(length - 1):
         output_probs = prob_matrix.get(input_char)
 
@@ -591,7 +593,7 @@ def generate_word(prob_matrix, min_length=4, max_length=10):
         temp_list = []
         for possible_char in output_probs:
             # print("{0} -> {1}".format(possible_char, output_probs[possible_char]))
-            for i in range(int(output_probs[possible_char] * 25)):  # 25 only pulls anything over 4%
+            for i in range(int(output_probs[possible_char] * 25)):  # 25 only pulls anything over 4%.
                 temp_list.append(possible_char)
 
         # print(f"temp_list: {temp_list}")
@@ -625,10 +627,10 @@ class Variables:
         self.output_file_folder = ""
         self.character_template_file = "characterTemplate.html"
 
-        # Define directories to exclude
+        # Define directories to exclude.
         self.directories_to_exclude = ["templates", "css", ".git", ".idea", ".github", "scripts", "docs"]
 
-        # Define the root directory
+        # Define the root directory.
         self.root_dir = os.getcwd()
         self.trash_dir = self.root_dir + "/trash"
 
@@ -677,7 +679,7 @@ class Variables:
 
 
 # Define a global variable containing the declared vars. Use this so they are all only defined once and can be
-# updated/stored throughout the applications lifetime.
+# updated/stored throughout the application's lifetime.
 global_vars = Variables()
 
 
@@ -725,7 +727,7 @@ def get_character_fields(file):
         output_text(f"ERROR: Likely incorrect file format: {file}", "error")
         return
 
-    # check to make sure class is defined.
+    # Check to make sure class is defined.
     if "class" not in char_fields:
         output_text(f"ERROR: No 'class' value found in char_fields: {char_fields}", "error")
         return
@@ -767,10 +769,10 @@ def split_list(lst, n):
 
 def create_html_list(values):
     """
-    Create an HTML list from a string of semi-colon-separated values.
+    Create an HTML list from a string of semicolon-separated values.
 
     Args:
-        values (str): The string of semi-colon-separated values.
+        values (str): The string of semicolon-separated values.
 
     Returns:
         str: The HTML list generated from the values.
@@ -779,22 +781,22 @@ def create_html_list(values):
         >>> create_html_list("Item 1; Item 2; Item 3")
         '<ul>\n<li>Item 1</li>\n<li>Item 2</li>\n<li>Item 3</li>\n</ul>'
     """
-    items = values.split(";")  # Split the values by semi-colon
+    items = values.split(";")  # Split the values by semicolon.
 
     # If we have between 20-40 elements, split into 2 columns.
     if 20 <= len(items) <= 40:
         html_list = "<div class=\"column-container\">\n"
         item_lists = split_list(items, 2)
         for item_list in item_lists:
-            html_list += "<div class=\"column\"><ul>\n"  # Start the HTML list
+            html_list += "<div class=\"column\"><ul>\n"  # Start the HTML list.
 
             for item in item_list:
-                item = item.strip()  # Remove leading/trailing whitespace
+                item = item.strip()  # Remove leading/trailing whitespace.
                 if item == "":
                     continue
-                html_list += f"<li>{item}</li>\n"  # Add each item as an HTML list item
+                html_list += f"<li>{item}</li>\n"  # Add each item as an HTML list item.
 
-            html_list += "</ul></div>"  # Close the HTML list
+            html_list += "</ul></div>"  # Close the HTML list.
         html_list += "</div>\n"
 
     # If we have more than 40 elements, split into 3 columns.
@@ -802,28 +804,28 @@ def create_html_list(values):
         html_list = "<div class=\"column-container\">\n"
         item_lists = split_list(items, 4)
         for item_list in item_lists:
-            html_list += "<div class=\"column\"><ul>\n"  # Start the HTML list
+            html_list += "<div class=\"column\"><ul>\n"  # Start the HTML list.
 
             for item in item_list:
-                item = item.strip()  # Remove leading/trailing whitespace
+                item = item.strip()  # Remove leading/trailing whitespace.
                 if item == "":
                     continue
-                html_list += f"<li>{item}</li>\n"  # Add each item as an HTML list item
+                html_list += f"<li>{item}</li>\n"  # Add each item as an HTML list item.
 
-            html_list += "</ul></div>"  # Close the HTML list
+            html_list += "</ul></div>"  # Close the HTML list.
         html_list += "</div>\n"
 
     # Normal list operations.
     else:
-        html_list = "<ul>\n"  # Start the HTML list
+        html_list = "<ul>\n"  # Start the HTML list.
 
         for item in items:
-            item = item.strip()  # Remove leading/trailing whitespace
+            item = item.strip()  # Remove leading/trailing whitespace.
             if item == "":
                 continue
-            html_list += f"<li>{item}</li>\n"  # Add each item as an HTML list item
+            html_list += f"<li>{item}</li>\n"  # Add each item as an HTML list item.
 
-        html_list += "</ul>"  # Close the HTML list
+        html_list += "</ul>"  # Close the HTML list.
 
     return html_list
 
@@ -849,21 +851,21 @@ def separate_header_and_info(string):
     if string.count("*") != 2:
         raise ValueError("Invalid string format: string should contain exactly two asterisks")
 
-    start_index = string.find("*") + 1  # Find the index of the first "*"
-    end_index = string.rfind("*")  # Find the index of the last "*"
+    start_index = string.find("*") + 1  # Find the index of the first "*".
+    end_index = string.rfind("*")  # Find the index of the last "*".
 
-    header = string[start_index:end_index].strip()  # Extract the title value
-    info = string[end_index + 1:].strip()  # Extract the information
+    header = string[start_index:end_index].strip()  # Extract the title value.
+    info = string[end_index + 1:].strip()  # Extract the information.
 
     return header, info
 
 
 def create_html_info(values):
     """
-    Create an HTML info block from a string of semi-colon-separated values.
+    Create an HTML info block from a string of semicolon-separated values.
 
     Args:
-        values (str): The string of semi-colon-separated values.
+        values (str): The string of semicolon-separated values.
 
     Returns:
         str: The HTML info block generated from the values.
@@ -874,13 +876,13 @@ def create_html_info(values):
     """
     # Stores whether a section including a header was used last.
     header_section_last = False;
-    items = values.split(";")  # Split the values by semi-colon
-    html_info = ""  # Start the HTML list
+    items = values.split(";")  # Split the values by semicolon.
+    html_info = ""  # Start the HTML list.
 
     item_list = ""
     for item in items:
         output_text(f"item: {item}")
-        item = item.strip()  # Remove leading/trailing whitespace
+        item = item.strip()  # Remove leading/trailing whitespace.
         if item == "":
             continue
         if item.startswith('-'):
@@ -891,9 +893,9 @@ def create_html_info(values):
         # If we reach here, we've finished the "-" items.
         if item_list != "":
             output_text(f"Creating list from: {item_list}", "note")
-            item_list = item_list[:-1]  # Remove the last semi-colon
+            item_list = item_list[:-1]  # Remove the last semicolon.
             html_list = create_html_list(item_list)
-            item_list = ""  # reset the list to be re-used if needed.
+            item_list = ""  # Reset the list to be re-used if needed.
             if html_info == "" or header_section_last:
                 html_info += f"<p class=\"first-paragraph\">{html_list}</p>\n"
                 header_section_last = False
@@ -907,7 +909,7 @@ def create_html_info(values):
             else:
                 html_info += f"<p>{item}</p>\n"
 
-        # These are the criteria for a subsection (section with a small header)
+        # These are the criteria for a subsection (section with a small header).
         if item.startswith('*') and "*" in item[1:]:
             output_text(f"Header detected in: {item}")
             header, info = separate_header_and_info(item)
@@ -920,9 +922,9 @@ def create_html_info(values):
 
     # If we reach here, we've finished the ";" items. There still may be a list to populate though.
     if item_list != "":
-        item_list = item_list[:-1]  # Remove the last semi-colon
+        item_list = item_list[:-1]  # Remove the last semicolon.
         html_list = create_html_list(item_list)
-        item_list = ""  # reset the list to be re-used if needed.
+        item_list = ""  # Reset the list to be re-used if needed.
         if html_info == "" or header_section_last:
             html_info += f"<p class=\"first-paragraph\">{html_list}</p>\n"
         else:
@@ -935,7 +937,7 @@ def create_html_table(input_line):
     Convert a single line input to an HTML table format.
 
     Args:
-        input_line (str): Single line input containing semi-colon-separated values.
+        input_line (str): Single line input containing semicolon-separated values.
 
     Returns:
         str: HTML table structure representing the input values.
@@ -954,16 +956,16 @@ def create_html_table(input_line):
         input: "2;a1;a2;b1;b2;c1;c2"
         output: '<table><tr><td>Value 1</td><td>Value 2</td></tr><tr><td>Value 3</td><td>Value 4</td></tr><tr><td>Value 5</td><td>Value 6</td></tr></table>'
     """
-    # Split the single line by semi-colon
+    # Split the single line by semicolon.
     values = input_line.split(';')
 
-    # Extract the number of columns
+    # Extract the number of columns.
     num_columns = int(values[0])
 
-    # Prepare the HTML table structure
+    # Prepare the HTML table structure.
     html_table = '<table>'
 
-    # Iterate over the values and construct the table rows
+    # Iterate over the values and construct the table rows.
     num_rows = int((len(values) - 1) / num_columns)
     for i in range(0, num_rows):
         if i == 0:
@@ -974,7 +976,7 @@ def create_html_table(input_line):
             html_table += f'<td>{values[i * num_columns + j + 1].strip()}</td>'
         html_table += '</tr>'
 
-    # Close the HTML table structure
+    # Close the HTML table structure.
     html_table += '</table>'
 
     return html_table
@@ -992,15 +994,15 @@ def download_image(url, file_path):
         bool: True if the image was successfully downloaded and saved, False otherwise.
     """
     try:
-        # Send a GET request to the URL
+        # Send a GET request to the URL.
         response = requests.get(url)
 
-        # Check if the request was successful
+        # Check if the request was successful.
         if response.status_code == 200:
-            # Create the directory if it doesn't exist
+            # Create the directory if it doesn't exist.
             os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
-            # Save the image to the specified file path
+            # Save the image to the specified file path.
             with open(file_path, 'wb') as file:
                 file.write(response.content)
 
@@ -1062,10 +1064,10 @@ def create_html_img(input_line):
         input_line = "image.jpg; https://www.example.com/image.jpg; A beautiful sunset"
         html_block = create_html_img(input_line)
     """
-    # Split the image data string by semi-colon
+    # Split the image data string by semicolon.
     input_line = input_line.split(';')
 
-    # Extract the image file, image source, and caption
+    # Extract the image file, image source, and caption.
     image_file = input_line[0].strip()
     image_source = input_line[1].strip()
     image_caption = input_line[2].strip()
@@ -1099,7 +1101,7 @@ def create_html_img(input_line):
     elif os.path.isfile(image_file):
         image_files.append(image_file)
 
-    # Generate the HTML block
+    # Generate the HTML block.
     html_block = f'<div class="dnd-image-info">'
     html_block += f'<div class="dnd-image-list">'
     for file in image_files:
@@ -1134,7 +1136,7 @@ def fix_image_extensions():
     else:
         output_text("Error: 'fix_image_extensions.py' file not found.", "error")
         
-    # Return to the original directory 
+    # Return to the original directory.
     os.chdir(current_dir)
     return
 
@@ -1215,113 +1217,130 @@ def extract_first_integer(string):
 
 
 class Creator:
-    def __init__(self):
+    def __init__(self, trash=False):
         self.last_user_input = None
+        self.trash = trash
 
         if not terminal_mode:
             self.gui = tk.Tk()
             self.gui.geometry("850x500")
             self.gui.title("File Browser")
             
-            # Load icon image
-            icon = PhotoImage(file='{}/../mmorpdnd.png'.format(global_vars.root_dir))
-            # Set icon image
-            self.gui.tk.call('wm', 'iconphoto', self.gui._w, icon)
+            # Load and set the window icon; a missing icon file should not prevent the GUI from opening.
+            try:
+                icon = PhotoImage(file='{}/../mmorpdnd.png'.format(global_vars.root_dir))
+                self.gui.tk.call('wm', 'iconphoto', self.gui._w, icon)
+            except tk.TclError:
+                output_text("Icon not found; continuing without a window icon.", "warning")
 
-            # Create the menu bar
+            # Create the menu bar.
             menubar = tk.Menu(self.gui)
-            # Create a file menu and add it to the menu bar
+            # Create a file menu and add it to the menu bar.
             filemenu = tk.Menu(menubar, tearoff=0)
             filemenu.add_command(label="Exit", command=self.gui.quit)
 
-            # Create a frame for the file path display and edit box
+            # Create a frame for the file path display and edit box.
             path_frame = tk.Frame(self.gui)
             path_frame.pack(fill=tk.X, padx=10, pady=10)
 
-            # Create a label for the file path display
+            # Create a label for the file path display.
             path_label = tk.Label(path_frame, text="Input File:")
             path_label.pack(side=tk.LEFT, padx=(0, 5))
 
-            # Create an editable text box for the file path display
+            # Create an editable text box for the file path display.
             self.path_text = tk.Entry(path_frame, width=82)
             self.path_text.pack(side=tk.LEFT, fill=tk.X, expand=True)
 
-            # Bind a function to the Entry widget that is called whenever the text is modified
+            # Bind a function to the Entry widget that is called whenever the text is modified.
             # self.path_text.bind('<KeyRelease>', self.path_text_updated)
 
-            # Create a button to open the file browser
+            # Create a button to open the file browser.
             browse_button = tk.Button(path_frame, text="Browse", command=self.browse_files)
             browse_button.pack(side=tk.LEFT, padx=(5, 0))
 
-            # Create a frame for the yes and no buttons
+            # Create a frame for the yes and no buttons.
             top_button_frame = tk.Frame(self.gui)
             top_button_frame.pack(side=tk.TOP, pady=10)
 
-            # Create a button to open the file browser
+            # Create the Generate Word button.
             generate_word_button = tk.Button(top_button_frame, text="Generate Word", command=self.generate_word)
             generate_word_button.pack(side=tk.LEFT, padx=10)
 
-            # Create a button to open the file browser
+            # Create the Create Page button.
             create_page_button = tk.Button(top_button_frame, text="Create Page", command=self.create_pages)
             create_page_button.pack(side=tk.LEFT, padx=10)
 
-            # Create a button to open the file browser
+            # Create the Random Places button.
             random_place_button = tk.Button(top_button_frame, text="Random Places", command=self.random_place)
             random_place_button.pack(side=tk.LEFT, padx=10)
 
-            # Create a trash checkbox
+            # Create a trash checkbox.
             self.trash_checkbox_value = tk.BooleanVar(value=False)
-            self.trash_checkbox_value.set(False)  # Set the variable to False
+            self.trash_checkbox_value.set(False)  # Set the variable to False.
             trash_checkbox = tk.Checkbutton(top_button_frame, text="Trash", variable=self.trash_checkbox_value,
                                             command=self.checkbox_changed)
             trash_checkbox.pack(side=tk.LEFT, padx=1)
 
-            # Create a download checkbox
+            # Create a download checkbox.
             self.download_checkbox_value = tk.BooleanVar(value=False)
-            self.download_checkbox_value.set(False)  # Set the variable to False
+            self.download_checkbox_value.set(False)  # Set the variable to False.
             download_checkbox = tk.Checkbutton(top_button_frame, text="Download Files",
                                                variable=self.download_checkbox_value,
                                                command=self.checkbox_changed)
             download_checkbox.pack(side=tk.LEFT, padx=1)
 
-            # Create a button to open the file browser
+            # Create the Update All button.
             update_button = tk.Button(top_button_frame, text="Update All", command=update_all)
             update_button.pack(side=tk.LEFT, padx=10)
 
-            # Create a frame for the large text box and scrollbar
+            # Create a frame for the large text box and scrollbar.
             text_frame = tk.Frame(self.gui)
             text_frame.pack(side=tk.TOP, fill=tk.BOTH, padx=(10, 0), pady=10, expand=True)
             text_frame.pack_propagate(False)
 
-            # Create a text widget for the large text box
+            # Create a text widget for the large text box.
             self.large_text = tk.Text(text_frame)
             self.large_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
-            # Create a scrollbar and attach it to the text widget
+            # Create a scrollbar and attach it to the text widget.
             scrollbar = tk.Scrollbar(text_frame)
             scrollbar.pack(side=tk.RIGHT, fill=tk.Y, padx=(0, 10))
             self.large_text.config(yscrollcommand=scrollbar.set)
             scrollbar.config(command=self.large_text.yview)
 
-            # Create a frame for the yes and no buttons
+            # Create a frame for the yes and no buttons.
             button_frame = tk.Frame(self.gui)
             button_frame.pack(side=tk.BOTTOM, pady=10)
 
-            # Create a button to store "yes"
+            # Create a button to store "yes".
             self.yes_button = tk.Button(button_frame, text="Yes", command=self.yes)
             self.yes_button.pack(side=tk.LEFT, padx=(10, 5))
 
-            # Create a button to store "no"
+            # Create a button to store "no".
             self.no_button = tk.Button(button_frame, text="No", command=self.no)
             self.no_button.pack(side=tk.LEFT, padx=(5, 10))
 
-            # Create a button to store "reset"
+            # Create a button to store "reset".
             self.reset_button = tk.Button(button_frame, text="Reset", command=self.reset)
             self.reset_button.pack(side=tk.LEFT, padx=(5, 10))
 
             self.no_button.config(state="disabled")
             self.yes_button.config(state="disabled")
             
+
+    def is_trash_enabled(self):
+        """
+        Return whether the trash option is active for the current run. In GUI mode it reflects 
+        the state of the Trash checkbox; in terminal mode there is no GUI, so it returns the 
+        value of the ``--trash`` command-line flag.
+
+        Returns:
+            bool: True if trash is enabled for the current run, otherwise False.
+        """
+        if terminal_mode:
+            return self.trash
+        return self.trash_checkbox_value.get()
+
 
     def create_html_music(self, urls):
         """
@@ -1345,37 +1364,36 @@ class Creator:
         if urls.strip() == "":
             return ""
 
-        # Split the URLs into a list
+        # Split the URLs into a list.
         url_list = urls.split(";")
 
-        # Create the HTML list
+        # Create the HTML list.
         html_list = '<ul>\n'
         for url in url_list:
-            # Validate URL format (basic check for YouTube URL)
+            # Validate URL format (basic check for YouTube URL).
             if not url.startswith(("https://www.youtube.com", "https://youtu.be")):
-                print(f"Skipping invalid URL: {url}")
+                output_text(f"Skipping invalid URL: {url}", "warning")
                 continue
                 
-            # Get video name
+            # Get video name.
             try:
                 video_name = get_youtube_video_name(url)
                 if video_name is None:
-                    video_name = url  # Fallback to URL if name fetch fails
+                    video_name = url  # Fallback to URL if name fetch fails.
             except Exception as e:
-                print(f"Error fetching video name for {url}: {e}")
+                output_text(f"Error fetching video name for {url}: {e}", "error")
                 video_name = url
-            
 
-            # Download MP3 and get path
+            # Download MP3 and get path.
             try:
                 mp3_path = self.download_youtube_video_as_mp3(url)
                 if mp3_path is None:
-                    print(f"Failed to download MP3 for {url}")
-                    continue  # Skip this URL if download fails
+                    output_text(f"Failed to download MP3 for {url}", "warning")
+                    continue  # Skip this URL if download fails.
                 rel_mp3_path = os.path.relpath(mp3_path, global_vars.output_file_folder)
             except Exception as e:
-                print(f"Error downloading MP3 for {url}: {e}")
-                continue  # Skip this URL on download error
+                output_text(f"Error downloading MP3 for {url}: {e}", "error")
+                continue  # Skip this URL on download error.
             
             html_list += f'<li><a href="{url}">{video_name}</a><a href="{rel_mp3_path}"><i class="fas fa-folder"></i></a></li>\n'
             
@@ -1406,7 +1424,10 @@ class Creator:
             "/path/to/output/directory/output.mp3"
         """
         try:
-            # Validate URL
+            if not music_available:
+                return None
+
+            # Validate URL.
             if not url or "youtube" not in url.lower():
                 self.output_text_to_gui(f"Invalid YouTube URL: {url}", "error")
                 return None
@@ -1422,28 +1443,30 @@ class Creator:
                 output_text(f"File already exists: {mp3_path}", "warning")
                 return mp3_path
 
-            if not self.download_checkbox_value.get():
+            # The download_checkbox_value attribute is GUI-only.
+            download_checkbox = getattr(self, "download_checkbox_value", None)
+            if download_checkbox is not None and not download_checkbox.get():
                 output_text(f"Downloading option not checked: {mp3_path}")
                 return mp3_path
             else:            
-                self.output_text_to_gui(f"Downloading {video_name}. See terminal for progress report!")
+                self.output_text_to_gui(f"Downloading {output_name}. See terminal for progress report!")
 
-            # Create a YouTube object with the provided URL
+            # Create a YouTube object with the provided URL.
             yt = YouTube(url)
 
-            # Get the video stream with the highest resolution
+            # Get the video stream with the highest resolution.
             video_stream = yt.streams.get_highest_resolution()
 
             if video_stream is None:
                 output_text("No suitable video stream found for the video.", "error")
                 return None
 
-            # Download the video stream with progress bar
+            # Download the video stream with progress bar.
             video_path = f"{output_path}/temp_video.{video_stream.subtype}"
             response = requests.get(video_stream.url, stream=True)
 
             total_size = int(response.headers.get('Content-Length', 0))
-            block_size = 1024  # 1 KB
+            block_size = 1024  # 1 KB.
             progress_bar = tqdm(total=total_size, unit='B', unit_scale=True, ncols=80)
 
             with open(video_path, 'wb') as file:
@@ -1453,11 +1476,11 @@ class Creator:
 
             progress_bar.close()
 
-            # Convert the downloaded video to MP3
+            # Convert the downloaded video to MP3.
             video = VideoFileClip(video_path)
             video.audio.write_audiofile(mp3_path)
 
-            # Delete the temporary video file
+            # Delete the temporary video file.
             video.close()
             os.remove(video_path)
 
@@ -1466,7 +1489,7 @@ class Creator:
         except Exception as e:
             output_text(f"Error: {e}", "error")
 
-            # Try again
+            # Try again.
             mp3_path = self.download_youtube_video_as_mp3(url, output_path)
             return mp3_path
             
@@ -1545,7 +1568,7 @@ class Creator:
                         elif file_path.endswith(".input"):
                             self.create_page(file_path)
                     except Exception as e:
-                        print(f"An error occurred: {e}")
+                        output_text(f"An error occurred: {e}", "error")
 
             self.output_text_to_gui(f"Page generation completed for all files in the directory: {directory}.")
         else:
@@ -1570,7 +1593,7 @@ class Creator:
             self.output_text_to_gui(f"File should end with '.input'")
             return
 
-        # read input file
+        # Read input file.
         with open(file, 'r') as f:
             lines = f.readlines()
 
@@ -1583,7 +1606,7 @@ class Creator:
                 
         output_text(f"Application being ran from: {os.getcwd()}", "note")
 
-        global_vars.output_file_folder = os.getcwd()  # used for testing mainly
+        global_vars.output_file_folder = os.getcwd()  # Used for testing mainly.
         for dirpath, dirnames, filenames in os.walk("../"):
 
             # Check if we are looking at a file in our exclude list.
@@ -1618,16 +1641,16 @@ class Creator:
             output_file = global_vars.output_file_folder + output_fn + ".html"
         output_text(f"Output file: {output_file}", "note")
 
-        # create HTML file
+        # Create HTML file.
         with open(output_file, 'w') as f:
-            # write HTML boilerplate
+            # Write the basic HTML structure.
             f.write('<!DOCTYPE html>\n<html>\n<head>\n<title></title>\n</head>\n<body>\n')
 
             file_name_val = output_file.split('/')[-1].split('.')[0].replace("_", " ")
             header = f"<div class=\"dnd-header\"><h1>{file_name_val}</h1></div>"
             f.write(header)
 
-            # iterate over lines in input file
+            # Iterate over lines in input file.
             for line in lines:
                 print(line, end='')
                 # Skip the line with folder in it or a comment line.
@@ -1636,7 +1659,7 @@ class Creator:
 
                 html_element = '<hr>'
 
-                # parse line
+                # Parse line.
                 variable_class, value = line.split('=', 1)
                 variable, class_name = variable_class.split('[')
                 class_name = class_name[0:-1].strip()
@@ -1676,24 +1699,24 @@ class Creator:
                     # Create generic HTML element.
                     html_element += f'<div class="{class_name}"><h3>{variable}</h3><p>{value}</p></div>'
 
-                # write HTML element to file
+                # Write HTML element to file.
                 f.write(html_element)
 
-            # close HTML file
+            # Close HTML file.
             f.write('</body>\n</html>')
             f.close()
 
             output_text(f'HTML file created: {output_file}', "note")
 
-        # copy images to correct location.
+        # Copy images to correct location.
         if len(output_images) > 0:
             for image in output_images:
                 if os.path.isfile(image):
                     output_image_dir = global_vars.output_file_folder + "img"
                     ensure_directory_exists(output_image_dir)
 
-                    # trash image if needed.
-                    if self.trash_checkbox_value.get():
+                    # Trash image if needed.
+                    if self.is_trash_enabled():
                         move_file_to_directory(image, output_image_dir)
                         if os.path.isfile(image):
                             global_vars.trash_file(image)
@@ -1707,7 +1730,7 @@ class Creator:
                     if os.path.isfile(output_image_file):
                         output_text(f'Image file exists in target directory: {output_image_file}', "warning")
 
-        # move the files to the trash if this option is selected.
+        # Move the files to the trash if this option is selected.
         if not terminal_mode:
             if self.trash_checkbox_value.get():
                 global_vars.trash_file(file)
@@ -1767,7 +1790,7 @@ class Creator:
             self.output_text_to_gui(f"File should end with '.char'")
             return
 
-        # Define the fields to replace in the template file
+        # Define the fields to replace in the template file.
         char_fields = get_character_fields(file)
         
         # In the event that get_character_fields throws an error, char_fields should be None.
@@ -1776,7 +1799,7 @@ class Creator:
 
         char_class = char_fields['class']
 
-        global_vars.output_file_folder = '.'  # used for testing mainly
+        global_vars.output_file_folder = '.'  # Used for testing mainly.
 
         if "folder" in char_fields:
             folder = char_fields['folder'].strip()
@@ -1795,7 +1818,7 @@ class Creator:
                     continue
 
                 if folder in dirpath:
-                    # add the class to the folder path if it's a non-player character.
+                    # Add the class to the folder path if it's a non-player character.
                     if "characters/non-player" in folder:
                         # Take just the first word of the class (to remove subclass data).
                         global_vars.output_file_folder = dirpath + "/" + char_class.lower().split(" ")[0] + "/"
@@ -1824,12 +1847,12 @@ class Creator:
             hp = calculate_hp(char_class, int(char_fields['level']), int(char_fields['constitution']))
             self.output_text_to_gui(f"Calculated hp as {hp}.")
 
-        # Generate the character file path
+        # Generate the character file path.
         char_name = char_fields['name']
         filename = f'{char_name.replace(" ", "_")}.html'
         filepath = os.path.join(global_vars.output_file_folder, filename)
 
-        # Read the template file and replace the fields with the character information
+        # Read the template file and replace the fields with the character information.
         with open(global_vars.character_template_file, 'r') as f:
             template = f.read()
 
@@ -1882,7 +1905,7 @@ class Creator:
             elif "acrobatics" in match or "sleight of hand" in match or "stealth" in match:
                 mod_val = calculate_modifier(int(char_fields['dexterity']))
 
-            # Add the proficiency bonus if appropriate
+            # Add the proficiency bonus if appropriate.
             if match in proficiencies:
                 mod_val += proficiency_bonus
                 self.output_text_to_gui("Adding proficiency bonus {0} to skill {1}".format(proficiency_bonus, match))
@@ -1920,7 +1943,7 @@ class Creator:
         template = template.replace("[image-url]", img_src)
         output_images.append(img_src)
 
-        # Update abilities
+        # Update abilities.
         abilities = char_fields['abilities'].split(';')
         abilities_output = ""
         for ability in abilities:
@@ -1938,7 +1961,7 @@ class Creator:
                 abilities_output += " description]</li>"
         template = template.replace("[abilities list]", abilities_output)
 
-        # Update equipment
+        # Update equipment.
         equipment = char_fields['equipment'].split(';')
         equipment_output = ""
         for equip in equipment:
@@ -1956,11 +1979,11 @@ class Creator:
                 equipment_output += " description]</li>"
         template = template.replace("[equipment list]", equipment_output)
 
-        # read input file to determine if extra fields need parsed.
+        # Read input file to determine if extra fields need parsed.
         with open(file, 'r') as f:
             lines = f.readlines()
 
-        # iterate over lines in input file
+        # Iterate over lines in input file.
         for line in lines:
             print(line, end='')
             # Skip the line with folder in it or a comment line.
@@ -1974,7 +1997,7 @@ class Creator:
 
             html_element = '<hr>'
 
-            # parse line
+            # Parse line.
             variable_class, value = line.split('=', 1)
             variable, class_name = variable_class.split('[')
             class_name = class_name[0:-1].strip()
@@ -2016,7 +2039,7 @@ class Creator:
         
             template += html_element
         
-        # Write the new character file
+        # Write the new character file.
         with open(filepath, 'w') as f:
             f.write(template)
 
@@ -2025,15 +2048,15 @@ class Creator:
         # Remove duplicate images if any.
         output_images = list(dict.fromkeys(output_images))
         
-        # copy images to correct location.
+        # Copy images to correct location.
         if len(output_images) > 0:
             for image in output_images:
                 if os.path.isfile(image):
                     output_image_dir = global_vars.output_file_folder + "img"
                     ensure_directory_exists(output_image_dir)
 
-                    # trash image if needed.
-                    if self.trash_checkbox_value.get():
+                    # Trash image if needed.
+                    if self.is_trash_enabled():
                         move_file_to_directory(image, output_image_dir)
                         if os.path.isfile(image):
                             global_vars.trash_file(image)
@@ -2047,7 +2070,7 @@ class Creator:
                     if os.path.isfile(output_image_file):
                         output_text(f'Image file exists in target directory: {output_image_file}', "warning")
 
-        # move the files to the trash if this option is selected.
+        # Move the files to the trash if this option is selected.
         if not terminal_mode:
             if self.trash_checkbox_value.get():
                 global_vars.trash_file(file)
@@ -2074,15 +2097,15 @@ class Creator:
         if terminal_mode:
             return
             
-        # Append the given text to the large_text widget
+        # Append the given text to the large_text widget.
         self.large_text.config(state="normal")
         self.large_text.insert(tk.END, text + '\n')
         self.large_text.config(state="disabled")
 
-        # Scroll to the bottom of the widget
+        # Scroll to the bottom of the widget.
         self.large_text.see("end")
 
-        # Update the GUI window
+        # Update the GUI window.
         self.large_text.update_idletasks()
         
 
@@ -2128,14 +2151,14 @@ class Creator:
         Example usage:
             get_user_choice()
         """
-        # Disable the buttons
+        # Disable the buttons.
         self.yes_button.config(state=tk.ACTIVE)
         self.no_button.config(state=tk.ACTIVE)
 
-        # Create a BooleanVar to store the user's choice
+        # Create a BooleanVar to store the user's choice.
         user_choice = tk.BooleanVar()
 
-        # Define the functions that will be called when the buttons are clicked
+        # Define the functions that will be called when the buttons are clicked.
         def yes_button_callback():
             self.yes()
             nonlocal user_choice
@@ -2154,18 +2177,18 @@ class Creator:
             user_choice.set(False)
             self.gui.quit()
 
-        # Configure the buttons to call the appropriate functions
+        # Configure the buttons to call the appropriate functions.
         self.yes_button.config(command=yes_button_callback)
         self.no_button.config(command=no_button_callback)
         self.reset_button.config(command=reset_button_callback)
 
-        # Start the main event loop
+        # Start the main event loop.
         self.gui.mainloop()
 
         self.yes_button.config(state=tk.DISABLED)
         self.no_button.config(state=tk.DISABLED)
 
-        # Return the user's choice
+        # Return the user's choice.
         return user_choice.get()
         
 
@@ -2228,10 +2251,10 @@ class Creator:
             gui_instance.browse_files()
             # The user selects a file path using the file dialog, and the selected path is displayed in the GUI.
         """
-        # Use the file dialog to get a file path
+        # Use the file dialog to get a file path.
         file_path = filedialog.askopenfilename()
 
-        # Update the text in the editable box with the selected file path
+        # Update the text in the editable box with the selected file path.
         self.path_text.delete(0, tk.END)
         self.path_text.insert(0, file_path)
         
@@ -2322,7 +2345,7 @@ class Creator:
             word = "{0}".format(generate_word(global_vars.current_prob_matrix, shortest, longest))
             self.output_text_to_gui(f"Generated word: {word}")
             self.output_text_to_gui("Do you want to append this word to the file? (y/n)")
-            # Get the user's choice
+            # Get the user's choice.
             self.get_user_choice()
             if self.last_user_input == "yes":
                 append_to_file(global_vars.current_file, word)
@@ -2343,29 +2366,36 @@ if __name__ == '__main__':
     from bs4 import BeautifulSoup
     
     parser = argparse.ArgumentParser(description='MMORPDND Creator Tool.')
-    parser.add_argument('-f', '--file', action='store', help='Run the creator for a single input file and update all files.')
+    parser.add_argument('-i', '--input', nargs='?', const='input_files', default=None, metavar='FILE_OR_FOLDER',
+                        help='Run the creator using terminal only for an input file or folder (default: input_files).')
+    parser.add_argument('--trash', action='store_true',
+                        help='Move images to the output folder instead of copying them (equivalent of the GUI Trash checkbox; default off).')
 
     args = parser.parse_args()
     
-    if args.file != None:
+    if args.input != None:
         terminal_mode = True
+
+    # Used for music.
+    try:
+        from pytube import YouTube
+        from moviepy.editor import *
+        music_available = True
+    except ImportError:
+        music_available = False
+        output_text("pytube or moviepy is not installed; music download is disabled.", "warning")
+    # Used for progress bars.
+    from tqdm import tqdm
 
     if not terminal_mode:
         import tkinter as tk
         from tkinter import filedialog
         from tkinter import PhotoImage
-        # Used for music
-        from pytube import YouTube
-        from moviepy.editor import *
-
-        # Used for progress bars
-        from tqdm import tqdm
     
-    app = Creator()
+    app = Creator(trash=args.trash)
     
-    if args.file == None:
-        app.run()
+    if args.input != None:
+        output_text(f"Running creator processes for: {args.input}", "command")
+        app.create_pages(args.input)
     else:
-        print(f"Running crator processes in single file mode for: {args.file}")
-        app.create_pages(args.file)
-        update_all()
+        app.run()
