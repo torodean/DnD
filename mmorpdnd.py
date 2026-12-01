@@ -348,80 +348,37 @@ class MMORPDND:
             output_text(f"Created index file at {index_file_path}", option="success")
 
 
-    def move_dir_items_to_end(self, string):
+    def move_items_to_end(self, string, marker):
         """
-        Moves directory items (lines containing "/index.html") to the end of the input string.
+        Move the lines that contain a marker to the end of the string, preserving order.
 
-        This method takes a multi-line string as input and separates lines that contain "/index.html"
-        (directory items) from other lines (non-directory items). It then rearranges the lines by moving
-        the directory items to the end while maintaining the order of non-directory items.
+        This method separates the lines that contain the marker from the rest, then
+        returns them reordered so that the marked lines come last. The relative order
+        of all lines is preserved.
 
         Args:
             string (str): The input multi-line string to be processed.
+            marker (str): The substring that identifies the lines to move to the end.
 
         Returns:
-            str: A modified string with directory items moved to the end.
+            str: A modified string with the marked lines moved to the end.
 
         Example:
             input_string = "Line 1\n/index.html\nLine 2\nLine 3\n/index.html"
-            result = move_dir_items_to_end(input_string)
+            result = move_items_to_end(input_string, "/index.html")
             # result will be "Line 1\nLine 2\nLine 3\n/index.html\n/index.html"
         """
         lines = string.split('\n')
-        dir_items = []
-        non_dir_items = []
+        marker_items = []
+        other_items = []
 
         for line in lines:
-            if "/index.html" in line:
-                dir_items.append(line)
+            if marker in line:
+                marker_items.append(line)
             else:
-                non_dir_items.append(line)
+                other_items.append(line)
 
-        new_lines = non_dir_items + dir_items
-        new_string = '\n'.join(new_lines)
-
-        return new_string
-
-
-    def move_img_items_to_end(self, string):
-        """
-        Moves items containing "img/" to the end of the string while preserving their original order.
-
-        Args:
-            string (str): A string containing items in the format '<li><a href="url">link_text</a></li>'.
-
-        Returns:
-            str: A new string with items containing "img/" moved to the end while preserving their original order.
-
-        Example:
-            >>> string = '''<li><a href="valen_shadowborn.html">valen_shadowborn</a></li>
-            ...            <li><a href="kaelar_stormcaller.html">kaelar_stormcaller</a></li>
-            ...            <li><a href="thorne_ironfist.html">thorne_ironfist</a></li>
-            ...            <li><a href="foobar.html">img/foobar</a></li>
-            ...            <li><a href="aria_thistlewood.html">img/aria_thistlewood</a></li>
-            ...            <li><a href="stoneshaper_golem.html">stoneshaper_golem</a></li>
-            ...            <li><a href="elara_nightshade.html">elara_nightshade</a></li>'''
-            >>> new_string = move_img_items_to_end(string)
-            >>> output_text(new_string)
-            <li><a href="valen_shadowborn.html">valen_shadowborn</a></li>
-            <li><a href="kaelar_stormcaller.html">kaelar_stormcaller</a></li>
-            <li><a href="thorne_ironfist.html">thorne_ironfist</a></li>
-            <li><a href="stoneshaper_golem.html">stoneshaper_golem</a></li>
-            <li><a href="elara_nightshade.html">elara_nightshade</a></li>
-            <li><a href="foobar.html">img/foobar</a></li>
-            <li><a href="aria_thistlewood.html">img/aria_thistlewood</a></li>
-        """
-        lines = string.split('\n')
-        img_items = []
-        non_img_items = []
-
-        for line in lines:
-            if "img/" in line:
-                img_items.append(line)
-            else:
-                non_img_items.append(line)
-
-        new_lines = non_img_items + img_items
+        new_lines = other_items + marker_items
         new_string = '\n'.join(new_lines)
 
         return new_string
@@ -518,8 +475,8 @@ class MMORPDND:
                         index_links += f'{link}\n'
 
                 index_links = alphabetize_links(index_links)
-                index_links = self.move_dir_items_to_end(index_links)
-                index_links = self.move_img_items_to_end(index_links)
+                index_links = self.move_items_to_end(index_links, "/index.html")
+                index_links = self.move_items_to_end(index_links, "img/")
 
                 # Replace the index links in the file.
                 updated_data = re.sub(index_links_pattern, index_links_div + '\n' + index_links + '</ul></div>',
